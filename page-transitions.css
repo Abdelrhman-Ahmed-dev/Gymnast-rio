@@ -1,0 +1,302 @@
+/* ==========================================================
+   Gymnastírio — Page Transitions
+   Pure CSS animations for multi-page smooth transitions
+   ========================================================== */
+
+:root {
+  --t-expo:     cubic-bezier(0.76, 0, 0.24, 1);
+  --t-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-ease-in:  cubic-bezier(0.55, 0, 1, 0.45);
+  --t-accent:   #c5f135;
+  --t-accent2:  #9cff00;
+  --t-dark:     #111111;
+}
+
+/* =========================
+   Transition Overlay
+   ========================= */
+.page-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background: var(--t-dark);
+  transform: translateX(101%);
+  will-change: transform;
+}
+
+.page-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--t-accent), var(--t-accent2), var(--t-accent));
+  box-shadow: 0 0 20px var(--t-accent), 0 0 50px rgba(197, 241, 53, 0.25);
+}
+
+/* =========================
+   Progress Bar (body::after)
+   ========================= */
+.is-leaving::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--t-accent), var(--t-accent2));
+  z-index: 100000;
+  animation: progressGrow 650ms ease forwards;
+  box-shadow: 0 0 8px var(--t-accent), 0 0 20px rgba(197, 241, 53, 0.3);
+  pointer-events: none;
+}
+
+/* =========================
+   Initial State (page-loading)
+   Content hidden, overlay covering
+   ========================= */
+.page-loading .page-content {
+  opacity: 0;
+  transform: scale(0.97);
+  filter: blur(3px);
+}
+
+.page-loading nav {
+  opacity: 0;
+  transform: translateY(-15px);
+}
+
+.page-loading footer {
+  opacity: 0;
+}
+
+.page-loading .page-overlay {
+  transform: translateX(0);
+}
+
+/* =========================
+   EXIT Animations (.is-leaving)
+   ========================= */
+.is-leaving nav {
+  animation: navLeave 280ms var(--t-ease-in) forwards;
+}
+
+.is-leaving .page-content {
+  animation: contentLeave 380ms var(--t-ease-in) forwards;
+}
+
+.is-leaving footer {
+  animation: footerLeave 250ms var(--t-ease-in) 80ms forwards;
+}
+
+.is-leaving .page-overlay {
+  animation: overlayEnter 420ms var(--t-expo) 250ms forwards;
+}
+
+/* =========================
+   ENTRANCE Animations (.is-entering)
+   ========================= */
+.is-entering .page-overlay {
+  animation: overlayExit 420ms var(--t-expo) forwards;
+}
+
+.is-entering nav {
+  opacity: 0;
+  transform: translateY(-15px);
+  animation: navEnter 350ms var(--t-ease-out) 120ms forwards;
+}
+
+.is-entering footer {
+  opacity: 0;
+  animation: footerEnter 350ms var(--t-ease-out) 420ms forwards;
+}
+
+/* Parent: scale + blur entrance */
+.is-entering .page-content {
+  opacity: 0;
+  transform: scale(0.97);
+  filter: blur(3px);
+  animation: contentWrapEnter 450ms var(--t-ease-out) 180ms forwards;
+}
+
+/* Staggered children entrance */
+.is-entering .page-content > * {
+  opacity: 0;
+  transform: translateY(25px);
+  animation: childEnter 480ms var(--t-ease-out) forwards;
+}
+
+.is-entering .page-content > *:nth-child(1) { animation-delay: 260ms; }
+.is-entering .page-content > *:nth-child(2) { animation-delay: 340ms; }
+.is-entering .page-content > *:nth-child(3) { animation-delay: 420ms; }
+.is-entering .page-content > *:nth-child(4) { animation-delay: 500ms; }
+.is-entering .page-content > *:nth-child(5) { animation-delay: 580ms; }
+.is-entering .page-content > *:nth-child(n+6) { animation-delay: 640ms; }
+
+/* =========================
+   FIRST LOAD (no overlay, just fade in)
+   ========================= */
+.first-load .page-overlay {
+  display: none !important;
+}
+
+.first-load nav {
+  opacity: 0;
+  transform: translateY(-15px);
+  animation: navEnter 400ms var(--t-ease-out) 80ms forwards;
+}
+
+.first-load footer {
+  opacity: 0;
+  animation: footerEnter 400ms var(--t-ease-out) 350ms forwards;
+}
+
+.first-load .page-content {
+  opacity: 0;
+  transform: scale(0.97);
+  filter: blur(3px);
+  animation: contentWrapEnter 500ms var(--t-ease-out) 120ms forwards;
+}
+
+.first-load .page-content > * {
+  opacity: 0;
+  transform: translateY(25px);
+  animation: childEnter 480ms var(--t-ease-out) forwards;
+}
+
+.first-load .page-content > *:nth-child(1) { animation-delay: 180ms; }
+.first-load .page-content > *:nth-child(2) { animation-delay: 260ms; }
+.first-load .page-content > *:nth-child(3) { animation-delay: 340ms; }
+.first-load .page-content > *:nth-child(4) { animation-delay: 420ms; }
+.first-load .page-content > *:nth-child(5) { animation-delay: 500ms; }
+.first-load .page-content > *:nth-child(n+6) { animation-delay: 560ms; }
+
+/* =========================
+   Keyframes
+   ========================= */
+
+/* Overlay slides in from left */
+@keyframes overlayEnter {
+  from { transform: translateX(-101%); }
+  to   { transform: translateX(0); }
+}
+
+/* Overlay slides out to right */
+@keyframes overlayExit {
+  from { transform: translateX(0); }
+  to   { transform: translateX(101%); }
+}
+
+/* Content leave */
+@keyframes contentLeave {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(25px) scale(0.97);
+    filter: blur(3px);
+  }
+}
+
+/* Content wrapper entrance (scale + blur only) */
+@keyframes contentWrapEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Individual child entrance (translateY + opacity) */
+@keyframes childEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Nav entrance */
+@keyframes navEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Nav leave */
+@keyframes navLeave {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+}
+
+/* Footer entrance */
+@keyframes footerEnter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Footer leave */
+@keyframes footerLeave {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Progress bar growth */
+@keyframes progressGrow {
+  0%   { width: 0; }
+  40%  { width: 55%; }
+  100% { width: 100%; }
+}
+
+/* =========================
+   Performance Hints
+   ========================= */
+.page-content,
+.page-overlay,
+nav,
+footer {
+  will-change: auto;
+}
+
+.is-leaving .page-content,
+.is-leaving .page-overlay,
+.is-leaving nav,
+.is-leaving footer,
+.is-entering .page-content,
+.is-entering .page-overlay,
+.is-entering nav,
+.is-entering footer {
+  will-change: transform, opacity, filter;
+}
+
+/* =========================
+   Transition cursor feedback
+   ========================= */
+.is-leaving,
+.is-leaving * {
+  cursor: wait !important;
+}
